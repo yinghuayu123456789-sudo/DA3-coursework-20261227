@@ -1,0 +1,78 @@
+{
+  "global_scale": 1.040068042695271,
+  "affine": [
+    1.0301456051441071,
+    0.03346101573022825
+  ],
+  "knots_m": [
+    0.5,
+    1.5,
+    3.0,
+    6.0,
+    9.0
+  ],
+  "distance_scales": [
+    0.9972553088106719,
+    1.0324876989243497,
+    1.048965992943001,
+    1.0552919253591937,
+    0.9385658364175997
+  ],
+  "ridge": 7.9840200444392995,
+  "fit_sampled_pixels": 8356207,
+  "knot_support_sampled_pixels": [
+    1162086,
+    5799794,
+    6988824,
+    2538399,
+    205296
+  ],
+  "calibration_fit_stride_px": 4,
+  "selected_method": "DA3_distance_scale",
+  "validation_macro": [
+    {
+      "dataset": "nyu",
+      "split": "validation",
+      "method": "DA3",
+      "n_images": 151,
+      "mae_m": 0.19864971691625669,
+      "rmse_m": 0.2797734936757491,
+      "absrel": 0.06998819794311012,
+      "delta1": 0.9685354862629546,
+      "bias_m": -0.06403328172022546
+    },
+    {
+      "dataset": "nyu",
+      "split": "validation",
+      "method": "DA3_affine",
+      "n_images": 151,
+      "mae_m": 0.20110201787065632,
+      "rmse_m": 0.2755351210222106,
+      "absrel": 0.07645327667261145,
+      "delta1": 0.9605497521915262,
+      "bias_m": 0.04868597525347613
+    },
+    {
+      "dataset": "nyu",
+      "split": "validation",
+      "method": "DA3_distance_scale",
+      "n_images": 151,
+      "mae_m": 0.19652358210428136,
+      "rmse_m": 0.2706406492222252,
+      "absrel": 0.07251226170002717,
+      "delta1": 0.9648414784385002,
+      "bias_m": 0.04726840760516212
+    },
+    {
+      "dataset": "nyu",
+      "split": "validation",
+      "method": "DA3_global_scale",
+      "n_images": 151,
+      "mae_m": 0.19802219882910038,
+      "rmse_m": 0.27398038097920435,
+      "absrel": 0.0736662239654141,
+      "delta1": 0.9619465387842703,
+      "bias_m": 0.04131261585514337
+    }
+  ]
+}

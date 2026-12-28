@@ -1,0 +1,9 @@
+# Preserve archived public benchmark bytes and exact manifest hash on all platforms.
+/config/public_rgbd_manifest.csv -text
+/results/** -text
+*.py text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.png binary
+*.pdf binary
+*.docx binary

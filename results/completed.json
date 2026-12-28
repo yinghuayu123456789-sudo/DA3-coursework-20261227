@@ -1,0 +1,7 @@
+{
+  "status": "complete",
+  "selected_method": "DA3_distance_scale",
+  "actual_gpu_count": 1,
+  "max_cuda_MiB": 2083.18115234375,
+  "unix_time": 1798298225.3838944
+}

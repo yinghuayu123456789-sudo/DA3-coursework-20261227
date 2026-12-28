@@ -1,0 +1,23 @@
+{
+  "nyu": {
+    "n": 654,
+    "improved": 429,
+    "worse": 225,
+    "tied": 0,
+    "median_delta_mae_m": -0.03677450205290393,
+    "mean_delta_mae_m": -0.021664041092903954,
+    "cluster_bootstrap_95_interval_m": [
+      -0.029906499465919993,
+      -0.01323329338346859
+    ],
+    "scene_count": 215
+  },
+  "ibims": {
+    "n": 100,
+    "improved": 27,
+    "worse": 73,
+    "tied": 0,
+    "median_delta_mae_m": 0.050112737941888155,
+    "mean_delta_mae_m": 0.04210152276749689
+  }
+}
