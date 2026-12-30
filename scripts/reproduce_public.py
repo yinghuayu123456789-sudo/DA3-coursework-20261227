@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Portable public reproduction of the DA3 course experiment. Frozen algorithm; only paths, GPU guard, and optional private-board evaluation adapted for portability."""
+"""Portable public reproduction of the DA3 course experiment. Frozen algorithm; portable paths and GPU guard; public-only evaluation."""
 import argparse,csv,hashlib,json,math,os,time
 from pathlib import Path
 import numpy as np
@@ -147,40 +147,10 @@ def predicted_depth_bins(rows,cache,p,method,split):
             if m.any():
                 out.append(dict(dataset=row['dataset'],split=split,id=row['id'],method=method,gt_range_m=f'{lo:g}-{hi:g}',n_pixels=int(m.sum()),**metrics(a[m].astype(np.float64),z[m].astype(np.float64))))
     return out
-def board_eval(net,run,p):
-    geom=ROOT/'data/self_captured/geometry'
-    with (geom/'geometry_report.json').open() as f:g=json.load(f)
-    fx,fy=g['K'][0][0],g['K'][1][1]
-    with (geom/'heldout_reference_points.csv').open() as f:points=list(csv.DictReader(f))
-    names=sorted({x['image'] for x in points})
-    assert names==['03.jpg','06.jpg','09.jpg','12.jpg','15.jpg']
-    board_dir=run/'board_predictions';board_dir.mkdir()
-    rows=[];point_rows=[]
-    for n in names:
-        im=cv2.imread(str(ROOT/'data/self_captured/chessboard'/n),cv2.IMREAD_COLOR|cv2.IMREAD_IGNORE_ORIENTATION)
-        if im.shape[1]>im.shape[0]:im=cv2.rotate(im,cv2.ROTATE_90_COUNTERCLOCKWISE)
-        assert im.shape[:2]==(4096,3072)
-        q=predict(net,im,fx,fy)
-        coords=[x for x in points if x['image']==n];assert len(coords)==54
-        u=np.array([float(x['u_px_canonical']) for x in coords],np.float32)
-        v=np.array([float(x['v_px_canonical']) for x in coords],np.float32)
-        z=np.array([float(x['z_ref_m']) for x in coords],np.float64)
-        for m in NAMES:
-            pred=apply(m,q,p)
-            if m in ('DA3',p['selected_method']):
-                if not (board_dir/f'{m}_{Path(n).stem}.npy').exists():save_pred(board_dir/f'{m}_{Path(n).stem}.npy',pred)
-            values=cv2.remap(pred,u[:,None],v[:,None],cv2.INTER_LINEAR).ravel().astype(np.float64)
-            if not np.all(np.isfinite(values)&(values>0)):raise RuntimeError('invalid chessboard')
-            rows.append(dict(dataset='chessboard_pnp',split='self_geometry_holdout',id=n,method=m,**metrics(values,z)))
-            for i,(zz,pp) in enumerate(zip(z,values)):point_rows.append(dict(image=n,corner_index=i,method=m,z_pnp_m=float(zz),prediction_m=float(pp),signed_error_m=float(pp-zz)))
-        print('PROGRESS board',n,flush=True)
-    csvout(run/'board_per_image.csv',rows);csvout(run/'board_point_errors.csv',point_rows);csvout(run/'board_summary.csv',group_summary(rows,['dataset','split','method']))
-    return rows
-
 def main():
     global DATA, CKPT
     ap=argparse.ArgumentParser();ap.add_argument('--out',type=Path,required=True);ap.add_argument('--smoke',action='store_true')
-    ap.add_argument('--data',type=Path,default=DATA);ap.add_argument('--checkpoint',type=Path,default=CKPT);ap.add_argument('--include-private-board',action='store_true',help='Requires separately available authorized self-captured data; default skips this phase.')
+    ap.add_argument('--data',type=Path,default=DATA);ap.add_argument('--checkpoint',type=Path,default=CKPT)
     args=ap.parse_args();DATA=args.data.resolve();CKPT=args.checkpoint.resolve();run=args.out
     if not (DATA/'manifest.csv').is_file() or not (CKPT/'model.safetensors').is_file():raise FileNotFoundError('Missing prepared public manifest or DA3 checkpoint; see README')
     if run.exists():raise FileExistsError(run)
@@ -221,7 +191,6 @@ def main():
                 bright_rows.append(dict(dataset='nyu',split='brightness_paired60',id=row['id'],method=m,brightness_pct=level,**image_metrics(apply(m,q,p),z)))
         if n==1 or n%10==0:print(f'PROGRESS brightness {n}/{len(bright)}',flush=True)
     csvout(run/'brightness_per_image.csv',bright_rows);csvout(run/'brightness_summary.csv',group_summary(bright_rows,['dataset','split','method','brightness_pct']))
-    if args.include_private_board: board_eval(net,run,p)
-    dump(run/'completed.json',{'status':'complete','private_board_included':args.include_private_board,'selected_method':p['selected_method'],'actual_gpu_count':torch.cuda.device_count(),'max_cuda_MiB':torch.cuda.max_memory_allocated()/2**20,'unix_time':time.time()})
+    dump(run/'completed.json',{'status':'complete','selected_method':p['selected_method'],'actual_gpu_count':torch.cuda.device_count(),'max_cuda_MiB':torch.cuda.max_memory_allocated()/2**20,'unix_time':time.time()})
     print('FORMAL_OK',flush=True)
 if __name__=='__main__':main()

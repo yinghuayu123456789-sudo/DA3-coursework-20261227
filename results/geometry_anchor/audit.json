@@ -1,0 +1,71 @@
+{
+  "status": "complete",
+  "statement": "Original frozen geometry outputs matched and used unchanged; no parameters fitted or selected using references.",
+  "n_images": 24,
+  "n_accepted": 18,
+  "n_reference_levels_original": 8,
+  "n_reference_levels_accepted": 7,
+  "archive_max_roi_median_diff_m": 0.0,
+  "geometry_anchor_max_roi_median_diff_m": 3.5872308901119254e-08,
+  "processed_metric_maps_saved": 18,
+  "input_hashes": {
+    "variants/geometry_anchor_rgb_lock_20261230/locked_rgb_corners.json": "d63ec3ad25bfbf0220c2cb7ef725820fe35be65b367d07f069d747589684b2a6",
+    "variants/geometry_anchor_rgb_lock_20261230/geometry_locked_v1/frozen_geometry_predictions.json": "ae551b4bc58d3a12cfb3c3c31898301ffb4b29e740397fb435ffa9ba8d0f4f92",
+    "variants/geometry_anchor_rgb_lock_20261230/geometry_locked_v1/geometry_candidate_audit.json": "10f1fd2a6f4dbff04e945c0d1ee68f0b2d21ab08ff1d5d7bfe040a784107fcda",
+    "runs/real_nearfield_24_combined_20261230_1001/measurement_and_roi_manifest_24.csv": "8b5aa433f52c0b4bb685140124c6318adc1cd8c9d7afa137bc9af60dd562fe7a",
+    "runs/real_nearfield_24_combined_20261230_1001/per_image_24.csv": "f1725f18b1f7334ec40f4425037f1c26f74b7b57d355d829cfc8062723538bb9",
+    "runs/formal_v1/frozen_calibration.json": "520f0232bf7e4435b11dad7eaa1ce7a2747e19331217d05a3e358b15614fe74b",
+    "variants/geometry_anchor_rgb_lock_20261230/geometry_anchor_score.py": "43a4c41477f2d53c4b9fe166da3331f1eefd54b2ca5cb0dbdb2022ece1a4ca6b"
+  },
+  "coverage": [
+    {
+      "nominal_rear_m": 0.2,
+      "reference_m": 0.18200000000000002,
+      "total": 3,
+      "accepted": 1
+    },
+    {
+      "nominal_rear_m": 0.25,
+      "reference_m": 0.232,
+      "total": 3,
+      "accepted": 0
+    },
+    {
+      "nominal_rear_m": 0.3,
+      "reference_m": 0.282,
+      "total": 3,
+      "accepted": 2
+    },
+    {
+      "nominal_rear_m": 0.4,
+      "reference_m": 0.382,
+      "total": 3,
+      "accepted": 3
+    },
+    {
+      "nominal_rear_m": 0.5,
+      "reference_m": 0.482,
+      "total": 3,
+      "accepted": 3
+    },
+    {
+      "nominal_rear_m": 0.6,
+      "reference_m": 0.582,
+      "total": 3,
+      "accepted": 3
+    },
+    {
+      "nominal_rear_m": 0.8,
+      "reference_m": 0.782,
+      "total": 3,
+      "accepted": 3
+    },
+    {
+      "nominal_rear_m": 0.9,
+      "reference_m": 0.882,
+      "total": 3,
+      "accepted": 3
+    }
+  ],
+  "limitation": "Known physical front face dimensions and prior approximate camera intrinsics are extra inference inputs; all 24 are one scene, repeated approximate ruler references. Geometry-only and geometry-anchored DA3 same ROI median; this does not evaluate dense depth or independent scene generalization. Rejected RGB-only cases cannot be suppressed. No all24 geometry score due to lack of predictions in 6 images."
+}

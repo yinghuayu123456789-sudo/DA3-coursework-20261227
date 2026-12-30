@@ -7,3 +7,11 @@
 *.png binary
 *.pdf binary
 *.docx binary
+
+/scripts/geometry_anchor/*.json -text
+/scripts/geometry_anchor/rgb_corner_quality.csv -text
+/assets/real_nearfield/photo_manifest.csv -text
+*.jpg binary
+*.npy binary
+/config/DA3METRIC-LARGE.config.json -text
+/licenses/Depth-Anything-3.apache-2.0.txt -text

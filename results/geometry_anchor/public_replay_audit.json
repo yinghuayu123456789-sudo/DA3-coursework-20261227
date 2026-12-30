@@ -1,0 +1,10 @@
+{
+  "status": "complete",
+  "n_images": 24,
+  "n_accepted": 18,
+  "geometry_max_archive_delta_m": 0.0,
+  "baseline_max_archive_delta_m": 0.0,
+  "geometry_anchor_roi_max_delta_m": 3.5872308901119254e-08,
+  "saved_map_full_reconstruction_max_delta_m": 4.137905464940417e-07,
+  "statement": "Archived original-q replay, no model weights loaded, no fitting or target-dependent selection. Only known-size wood ROI accuracy checked; not dense accuracy or generalization."
+}

@@ -28,3 +28,9 @@ __pycache__/
 .env.*
 *credentials*
 .ipynb_checkpoints/
+
+# Explicit publication exception: reviewed real-test images and frozen derived arrays only.
+!assets/real_nearfield/rgb/*.jpg
+!assets/real_nearfield/rgb/*.png
+!results/real_nearfield/canonical_depth/*.npy
+!results/geometry_anchor/anchored_metric_depth_maps/*.npy

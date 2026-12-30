@@ -1,0 +1,8 @@
+{
+  "checked_maps": 18,
+  "max_reconstructed_full_field_abs_diff_m": 4.137905464940417e-07,
+  "max_relative_full_field_diff": 4.0472849533741954e-07,
+  "max_anchor_roi_median_diff_m": 5.197820562852229e-08,
+  "all_saved_maps_positive_finite": true,
+  "what_was_verified": "Reconstruction from persisted 378x504 metric scaled depth vs original DA3 field times frozen per-image gain; not dense scene accuracy."
+}

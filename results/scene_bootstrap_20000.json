@@ -1,0 +1,31 @@
+{
+  "seed": 20261227,
+  "replicates": 20000,
+  "method": "Resample scenes with replacement (sorted scene IDs); retain all images for every drawn scene, image-equal macro per resample; paired DASC minus comparator. Same bootstrap draws for both.",
+  "results": {
+    "DA3": {
+      "n_images": 654,
+      "n_scenes": 215,
+      "mean_delta_m": -0.02166404109290395,
+      "median_delta_m": -0.03677450205290393,
+      "improved": 429,
+      "worsened": 225,
+      "percentile_ci95_m": [
+        -0.03001514997410258,
+        -0.012950254451013282
+      ]
+    },
+    "DA3_global_scale": {
+      "n_images": 654,
+      "n_scenes": 215,
+      "mean_delta_m": -0.00037236790562249325,
+      "median_delta_m": -0.0023226912917005474,
+      "improved": 381,
+      "worsened": 273,
+      "percentile_ci95_m": [
+        -0.002706565277185526,
+        0.0019419308121150498
+      ]
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "status": "complete",
+  "n_images": 24,
+  "n_levels": 8,
+  "new_inference_count": 9,
+  "old_reused": 15,
+  "reconstructed_roi_count": 96,
+  "max_median_delta_m": 0.0,
+  "old_run": "real_nearfield_20261230_0930",
+  "new_run": "real_nearfield_extension_20261230_1000",
+  "checkpoint_sha256": "bbea5b0b3ee389849cffa7ddae89de064a90abd2b055fc5aa99aac68db324776",
+  "calibration_sha256": "520f0232bf7e4435b11dad7eaa1ce7a2747e19331217d05a3e358b15614fe74b",
+  "caveat": "same scene, 3 repetitions per reference, ruler reference is nominal rear minus measured wood thickness; no independent precise optical-axis truth; new and old photos have identical model/input protocol; fixed colormap 0–3m used only for visualization",
+  "original_archive_sha256": "eec9b526b2fe68c3dfdcef9be68b8e1b5c128b1e6c9f7257901de4c1b737939b",
+  "note": "Public excerpt: original absolute run paths replaced by basename; evaluator metrics and checks unchanged."
+}
