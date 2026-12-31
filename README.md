@@ -17,7 +17,7 @@
 
 ### 2.1 共享 DA3 度量深度基线
 
-输入单幅 RGB 图像和相机内参，冻结官方 DA3Metric-Large。DINOv2 ViT-L 编码器提取四层多尺度特征，DPT 解码头恢复单通道规范深度 $q$。设原图网格宽高为 $W,H$，处理网格为 $w,h$，相机焦距为 $f_x,f_y$（像素），处理网格平均焦距为 $f_p$，$B$ 表示双线性恢复至原图网格：
+输入单幅 RGB 图像和相机内参，冻结官方 DA3Metric-Large。DINOv2 ViT-L 编码器提取四层多尺度特征，DPT 解码头恢复单通道规范深度 $q$ 。设原图网格宽高为 $W,H$ ，处理网格为 $w,h$ ，相机焦距为 $f_x,f_y$ （像素），处理网格平均焦距为 $f_p$ ， $B$ 表示双线性恢复至原图网格：
 
 $$
 f_p=\frac{f_x w/W+f_y h/H}{2},\qquad D=B(q\cdot f_p/300).
@@ -27,7 +27,7 @@ $$
 
 ### 2.2 条件 A：尺寸未知，五节点距离自适应尺度校准（DASC）
 
-对照为原始预测 $T_0(D)=D$、全局比例 $T_s(D)=cD$ 和仿射 $T_a(D)=aD+b$。DASC 固定五个预测距离节点 0.5、1.5、3、6、9 m；设 $t_j,t_{j+1}$ 为相邻节点、$s_j,s_{j+1}$ 为对应倍率：
+对照为原始预测 $T_0(D)=D$ 、全局比例 $T_s(D)=cD$ 和仿射 $T_a(D)=aD+b$ 。DASC 固定五个预测距离节点 0.5、1.5、3、6、9 m；设 $t_j,t_{j+1}$ 为相邻节点、 $s_j,s_{j+1}$ 为对应倍率：
 
 $$
 \alpha=\min(1,\max(0,\frac{D-t_j}{t_{j+1}-t_j})),\quad
@@ -39,7 +39,7 @@ $$
 
 ### 2.3 条件 B：尺寸已知，平面几何锚点辅助
 
-从同一单张 RGB 预先锁定木块正面的四边及交点。已知正面宽 0.020 m、高 0.100 m，并使用旧相机标定的 $K$ 与畸变参数，去畸变后通过 IPPE 平面投影求解 $(R,t)$；物理尺寸是额外先验，不是模型标签，也不输入 DASC。令 $n=Re_3$、$c=n^\top t$，去畸变归一化像素为 $x,y$，定义几何轴向深度。记 $m_{ROI}(X)$ 为 $X$ 在共同 ROI 内的中位数：
+从同一单张 RGB 预先锁定木块正面的四边及交点。已知正面宽 0.020 m、高 0.100 m，并使用旧相机标定的 $K$ 与畸变参数，去畸变后通过 IPPE 平面投影求解 $(R,t)$ ；物理尺寸是额外先验，不是模型标签，也不输入 DASC。令 $n=Re_3$ 、 $c=n^\top t$ ，去畸变归一化像素为 $x,y$ ，定义几何轴向深度。记 $m_{ROI}(X)$ 为 $X$ 在共同 ROI 内的中位数：
 
 $$
 Z_{\mathrm{geo}}(x,y)=\frac{c}{n_xx+n_yy+n_z},\quad
@@ -47,7 +47,7 @@ z_{\mathrm{geo}}=m_{ROI}(Z_{\mathrm{geo}}),\quad
 D_{\mathrm{anchor}}=\frac{z_{\mathrm{geo}}}{m_{ROI}(D)}D.
 $$
 
-几何候选须满足正深度、有限性等条件；预锁回投影 RMS 门限为 $\max(4.5\ \mathrm{px},2\max_j\tau_j)$，$\tau_j$ 为边线拟合容差。与最小 RMS 相差 1 px 以内的候选若 ROI 深度跨度超出 $\max(0.05\ \mathrm{m},0.10z_{\mathrm{geo}})$ 则拒绝。不通过则无可靠几何预测，不视为零误差。几何与原始 DA3 同 ROI 中位数的尺度传递仅在有效图评价；参考距离不参与候选选择。详见 [几何阶段协议](scripts/geometry_anchor/geometry_stage_protocol.json)、[几何实现](scripts/geometry_anchor/geometry_anchor_predict.py) 与 [候选审计](results/geometry_anchor/geometry_candidate_audit.json)。
+几何候选须满足正深度、有限性等条件；预锁回投影 RMS 门限为 $\max(4.5\ \mathrm{px},2\max_j\tau_j)$ ， $\tau_j$ 为边线拟合容差。与最小 RMS 相差 1 px 以内的候选若 ROI 深度跨度超出 $\max(0.05\ \mathrm{m},0.10z_{\mathrm{geo}})$ 则拒绝。不通过则无可靠几何预测，不视为零误差。几何与原始 DA3 同 ROI 中位数的尺度传递仅在有效图评价；参考距离不参与候选选择。详见 [几何阶段协议](scripts/geometry_anchor/geometry_stage_protocol.json)、[几何实现](scripts/geometry_anchor/geometry_anchor_predict.py) 与 [候选审计](results/geometry_anchor/geometry_candidate_audit.json)。
 
 ## 3. 数据与实验设计
 
@@ -60,11 +60,11 @@ $$
 
 公开数据仅使用有效参考像素 $0.001\le Z\le10$ m，排除非有限和指定无效区域。公开集每图先在共同有效像素内计算指标，再按图等权聚合；真实图则取锁定木块正面 ROI 中位数作为每图一个预测值，对这些预测值与近似尺测参考计算指标。两个评价口径不混合。
 
-| 指标 | 含义（$P$ 为预测，$Z$ 为参考，尖括号为均值） |
+| 指标 | 含义（ $P$ 为预测， $Z$ 为参考，尖括号为均值） |
 |---|---|
-| MAE ↓ | 平均绝对误差 $\langle\lvert P-Z\rvert\rangle$，单位 m 或 cm |
-| RMSE ↓ | 均方根误差 $\sqrt{\langle(P-Z)^2\rangle}$，单位 m 或 cm |
-| AbsRel ↓ | 平均绝对相对误差 $100\langle\lvert P-Z\rvert/Z\rangle$%，单位 % |
+| MAE ↓ | 平均绝对误差 $\langle\lvert P-Z\rvert\rangle$ ，单位 m 或 cm |
+| RMSE ↓ | 均方根误差 $\sqrt{\langle(P-Z)^2\rangle}$ ，单位 m 或 cm |
+| AbsRel ↓ | 平均绝对相对误差 $100\langle\lvert P-Z\rvert/Z\rangle$ %，单位 % |
 | δ₁ ↑ | 满足 $\max(P/Z,Z/P)<1.25$ 的比例，表中以 % 报告 |
 | Coverage ↑ | 几何质量门通过图数 / 24；同时报告拒绝图和有效子集误差 |
 
