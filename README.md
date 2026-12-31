@@ -1,6 +1,6 @@
 # 室内单目度量深度估计的可靠性研究
 
-**基于 Depth Anything 3 的双条件尺度校准与可靠性评估**
+**基于 Depth Anything 3 的距离自适应尺度校准与已知尺寸辅助**
 
  <img width="699" height="334" alt="image" src="https://github.com/user-attachments/assets/1e8ed63c-859d-46a8-8b48-8d2cf424a050" /> 
 
