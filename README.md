@@ -10,8 +10,8 @@
 单幅 RGB 图像的远近关系和空间结构正确，并不意味着绝对米制尺度可靠。本研究围绕室内单目度量深度的尺度偏差、跨域可靠性与真实近距测量展开，检验无物体尺寸先验的统计校准，以及具备可信尺寸先验时的几何锚点辅助。重点比较校准精度与适用边界，而非重新设计或训练主干网络。
 
 固定 Depth Anything 3 Metric-Large 预训练权重与单目RGB输入，不重训主干。依据推理时是否已知目标物体的物理尺寸采用两个尺度策略：
-- **尺寸未知：**DASC 是预测距离条件的五节点分段线性倍率校准，从 NYU Depth V2 合法训练图拟合，按场景互斥验证集选择，冻结后评价同域/跨域；实拍24图不参与任何拟合或选型。
-- **尺寸已知：**用单图可见矩形实际宽20 mm、高100 mm和近似相机K/D，通过预锁RGB角点与几何质量门计算轴向深度锚点，再统一缩放原DA3。尺寸是额外物理先验，不是纯RGB模型增强。几何门未通过则该分支不输出可靠几何尺度。
+- **尺寸未知**： DASC 是预测距离条件的五节点分段线性倍率校准，从 NYU Depth V2 合法训练图拟合，按场景互斥验证集选择，冻结后评价同域/跨域；实拍24图不参与任何拟合或选型。
+- **尺寸已知**： 用单图可见矩形实际宽20 mm、高100 mm和近似相机K/D，通过预锁RGB角点与几何质量门计算轴向深度锚点，再统一缩放原DA3。尺寸是额外物理先验，不是纯RGB模型增强。几何门未通过则该分支不输出可靠几何尺度。
 
 ## 2. 共享单目基线与双条件校准方法
 
@@ -30,7 +30,7 @@ $$
 对照为原始预测 $T_0(D)=D$、全局比例 $T_s(D)=cD$ 和仿射 $T_a(D)=aD+b$。DASC 固定五个预测距离节点 0.5、1.5、3、6、9 m；设 $t_j,t_{j+1}$ 为相邻节点、$s_j,s_{j+1}$ 为对应倍率：
 
 $$
-\alpha=\operatorname{clip}\!\left(\frac{D-t_j}{t_{j+1}-t_j},0,1\right),\quad
+\alpha=\min(1,\max(0,\frac{D-t_j}{t_{j+1}-t_j})),\quad
 g(D)=(1-\alpha)s_j+\alpha s_{j+1},\quad
 T_d(D)=D\cdot g(D).
 $$
@@ -39,12 +39,12 @@ $$
 
 ### 2.3 条件 B：尺寸已知，平面几何锚点辅助
 
-从同一单张 RGB 预先锁定木块正面的四边及交点。已知正面宽 0.020 m、高 0.100 m，并使用旧相机标定的 $K$ 与畸变参数，去畸变后通过 IPPE 平面投影求解 $(R,t)$；物理尺寸是额外先验，不是模型标签，也不输入 DASC。令 $n=Re_3$、$c=n^\top t$，去畸变归一化像素为 $x,y$，定义几何轴向深度和共同 ROI 中位数：
+从同一单张 RGB 预先锁定木块正面的四边及交点。已知正面宽 0.020 m、高 0.100 m，并使用旧相机标定的 $K$ 与畸变参数，去畸变后通过 IPPE 平面投影求解 $(R,t)$；物理尺寸是额外先验，不是模型标签，也不输入 DASC。令 $n=Re_3$、$c=n^\top t$，去畸变归一化像素为 $x,y$，定义几何轴向深度。记 $m_{ROI}(X)$ 为 $X$ 在共同 ROI 内的中位数：
 
 $$
 Z_{\mathrm{geo}}(x,y)=\frac{c}{n_xx+n_yy+n_z},\quad
-z_{\mathrm{geo}}=\operatorname{median}_{\mathrm{ROI}}(Z_{\mathrm{geo}}),\quad
-D_{\mathrm{anchor}}=\frac{z_{\mathrm{geo}}}{\operatorname{median}_{\mathrm{ROI}}(D)}D.
+z_{\mathrm{geo}}=m_{ROI}(Z_{\mathrm{geo}}),\quad
+D_{\mathrm{anchor}}=\frac{z_{\mathrm{geo}}}{m_{ROI}(D)}D.
 $$
 
 几何候选须满足正深度、有限性等条件；预锁回投影 RMS 门限为 $\max(4.5\ \mathrm{px},2\max_j\tau_j)$，$\tau_j$ 为边线拟合容差。与最小 RMS 相差 1 px 以内的候选若 ROI 深度跨度超出 $\max(0.05\ \mathrm{m},0.10z_{\mathrm{geo}})$ 则拒绝。不通过则无可靠几何预测，不视为零误差。几何与原始 DA3 同 ROI 中位数的尺度传递仅在有效图评价；参考距离不参与候选选择。详见 [几何阶段协议](scripts/geometry_anchor/geometry_stage_protocol.json)、[几何实现](scripts/geometry_anchor/geometry_anchor_predict.py) 与 [候选审计](results/geometry_anchor/geometry_candidate_audit.json)。
@@ -118,7 +118,7 @@ NYU的795开发图划分为644拟合/151场景互斥验证。DASC相较固定全
 - [全部 24 图逐图评价](results/geometry_anchor/per_image_geometry_24.csv) 与 [按距离档覆盖率](results/geometry_anchor/coverage_by_distance.csv)：几何接受或拒绝、预测、误差及覆盖。
 
 ### 实拍公开副本与隐私
-原照片24张皆4096×3072；公开副本去除EXIF，14张解码RGB逐像素原样，10张无损PNG仅遮挡木块几何区域之外的屏幕、笔记、手写标记。全部木块几何裁区像素与原图完全相同。逐图[公开清单](assets/real_nearfield/photo_manifest.csv)记录原/公开文件及解码RGB SHA256、公开图路径、遮挡坐标、必需相机参数及原模型规范深度缓存路径与SHA。模型预测来自**原完整RGB**，不是重新推理隐私遮挡图；归档中有24份原q及18份实际保存的锚定米制地图，保证数值回放可复核。彩色图仅用统一0–1m显示范围（大于1m显示饱和），评价不截断；红框之外没有实测深度。公开图像不代表授权再分发任意私人或第三方原数据。最终报告全文包含图像/内部材料，公版以可复核文字摘要替代旧版Word/PDF。
+原照片24张皆4096×3072；公开副本去除EXIF，14张解码RGB逐像素原样，10张无损PNG仅遮挡木块几何区域之外的屏幕、笔记、手写标记。全部木块几何裁区像素与原图完全相同。逐图[公开清单](assets/real_nearfield/photo_manifest.csv)记录原/公开文件及解码RGB SHA256、公开图路径、遮挡坐标、必需相机参数及原模型规范深度缓存路径与SHA。模型预测来自 **原完整 RGB**，不是重新推理隐私遮挡图；归档中有24份原q及18份实际保存的锚定米制地图，保证数值回放可复核。彩色图仅用统一0–1m显示范围（大于1m显示饱和），评价不截断；红框之外没有实测深度。公开图像不代表授权再分发任意私人或第三方原数据。最终报告全文包含图像/内部材料，公版以可复核文字摘要替代旧版Word/PDF。
 
 [实拍RGB目录](assets/real_nearfield/rgb) · [四案例公开图](figures/geometry_anchor_compact_cases_public.png) · [RGB角点冻结](scripts/geometry_anchor/locked_rgb_corners.json) · [预注册几何规则](scripts/geometry_anchor/geometry_stage_protocol.json) · [冻结几何预测](results/geometry_anchor/frozen_geometry_predictions.json) · [候选质量审计](results/geometry_anchor/geometry_candidate_audit.json)
 
